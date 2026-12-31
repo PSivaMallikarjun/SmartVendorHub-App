@@ -1,0 +1,8 @@
+order_id,date,item,quantity,unit_price_paise,status
+A001,2026-01-01,Tomato,4,3500,fulfilled
+A002,2026-01-01,Onion,3,2800,fulfilled
+A003,2026-01-01,Potato,2,2500,cancelled
+A004,2026-01-02,Tomato,6,3500,fulfilled
+A005,2026-01-02,Onion,5,2800,fulfilled
+A006,2026-01-03,Potato,8,2500,fulfilled
+A007,2026-01-03,Tomato,2,3500,pending
