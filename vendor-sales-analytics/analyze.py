@@ -16,6 +16,11 @@ DAILY = """SELECT date, COUNT(*) AS orders,
     FROM sales GROUP BY date ORDER BY date"""
 ITEMS = """SELECT item, SUM(quantity) AS units, SUM(quantity*unit_price_paise) AS revenue_paise
     FROM sales WHERE status='fulfilled' GROUP BY item ORDER BY revenue_paise DESC, item"""
+CANCELLATIONS = """SELECT item, COUNT(*) AS orders,
+    SUM(CASE WHEN status='cancelled' THEN 1 ELSE 0 END) AS cancelled_orders,
+    ROUND(100.0 * SUM(CASE WHEN status='cancelled' THEN 1 ELSE 0 END) / COUNT(*), 2)
+        AS cancellation_rate_pct
+    FROM sales GROUP BY item ORDER BY cancellation_rate_pct DESC, item"""
 STATUS = "SELECT status, COUNT(*) AS orders FROM sales GROUP BY status ORDER BY status"
 
 
@@ -49,7 +54,7 @@ def load(path):
 
 def report(db):
     return {name: [dict(r) for r in db.execute(query)]
-            for name, query in [("daily", DAILY), ("items", ITEMS), ("status", STATUS)]}
+            for name, query in [("daily", DAILY), ("items", ITEMS), ("status", STATUS), ("cancellations", CANCELLATIONS)]}
 
 
 def write_report(data, out):
@@ -69,6 +74,10 @@ def write_report(data, out):
         f'<b>₹{r["revenue_paise"]/100:,.2f}</b></div>' for r in data["daily"])
     items = "".join(f'<tr><td>{html.escape(r["item"])}</td><td>{r["units"]}</td>'
                     f'<td>₹{r["revenue_paise"]/100:,.2f}</td></tr>' for r in data["items"])
+    cancellations = "".join(
+        f'<tr><td>{html.escape(r["item"])}</td><td>{r["cancelled_orders"]}</td>'
+        f'<td>{r["orders"]}</td><td>{r["cancellation_rate_pct"]:.2f}%</td></tr>'
+        for r in data["cancellations"])
     page = f"""<!doctype html><html lang="en"><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Vendor analytics</title><style>
@@ -80,6 +89,8 @@ def write_report(data, out):
     <section><h2>Revenue</h2><strong>₹{total:,.2f}</strong></section>
     <section><h2>Daily revenue</h2>{bars}</section>
     <section><h2>Items by revenue</h2><table><tr><th>Item</th><th>Units</th><th>Revenue</th></tr>{items}</table></section>
+    <section><h2>Cancellation rate by item</h2><p>Cancelled orders divided by all orders, including pending orders.</p>
+    <table><tr><th>Item</th><th>Cancelled</th><th>All orders</th><th>Rate</th></tr>{cancellations}</table></section>
     </html>"""
     (out / "dashboard.html").write_text(page, encoding="utf-8")
 
