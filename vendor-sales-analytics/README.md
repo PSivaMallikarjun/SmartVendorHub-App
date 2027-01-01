@@ -18,12 +18,13 @@ Open `analytics-output/dashboard.html`. To analyze another CSV, pass `--input pa
 - Daily order count includes every status. Revenue includes fulfilled orders only.
 - Item totals include fulfilled units and their revenue.
 - Status counts show the order distribution.
+- Cancellation rate by item is cancelled orders divided by all orders for that item, including pending orders. It is exported to `cancellations.csv` and shown in the dashboard. Pending orders can later change status, so this is a snapshot rate.
 - The sample contains seven orders and ₹774 in fulfilled revenue.
 
 The tool does not infer profit because cost data is absent. Do not commit customer identifiers or confidential sales data.
 
 ## Collaboration opportunities
 
-Contributions are welcome through a pull request. A useful next analyst task is to add a weekly category breakdown with a documented category mapping, validation and tests. Another is to compare cancellation rates by item, explicitly defining the denominator and handling zero orders.
+Contributions are welcome through a pull request. A useful next analyst task is to add a weekly category breakdown with a documented category mapping, validation and tests.
 
 Record contributors according to the work they actually submit or review. No collaborator or employment claim is implied by this guide.
